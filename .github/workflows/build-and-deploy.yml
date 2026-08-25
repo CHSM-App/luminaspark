@@ -8,15 +8,23 @@ name: Build and publish
 # keeping one would grow the repository without bound.
 
 on:
+  # Every push, on every branch, and every tag. A branch that does not build
+  # is worth finding out about on the push that broke it, not weeks later
+  # when it is merged.
   push:
-    branches: [main]
+  # Pull requests from FORKS only. A PR from a branch in this repo already
+  # triggers `push`, and listing `pull_request:` unconditionally would build
+  # the same commit twice for one change.
+  pull_request:
+    types: [opened, synchronize, reopened]
   # Lets you re-publish without a code change, e.g. after editing content.
   workflow_dispatch:
 
-# Cancel an in-flight run when a newer commit lands: publishing an older build
-# over a newer one is worse than not publishing at all.
+# One in-flight run per branch. Cancelling is safe here because a superseded
+# build has nothing to contribute — and publishing an older build over a newer
+# one is worse than not publishing at all.
 concurrency:
-  group: build-and-publish
+  group: build-and-publish-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -63,7 +71,11 @@ jobs:
           echo "Build contents:"
           ls -la dist
 
+      # Build on every branch, but publish only from main. Without this
+      # condition a push to any feature branch would force-push its output
+      # over the live site.
       - name: Publish to the build branch
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           BRANCH: build
         run: |
