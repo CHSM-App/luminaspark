@@ -1,0 +1,133 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Smooth scrolling, but NOT for long jumps.
+       Home is ~10,000px, and a smooth jump from the top to the FAQs took
+       about 1.5 seconds of slow crawling with the page apparently frozen —
+       it reads as the page being stuck rather than as an animation. The
+       nav links therefore scroll instantly (see SCROLL_BEHAVIOUR in
+       Header.jsx); this stays for anything else that scrolls itself. */
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    /* Nothing may scroll the page sideways. Wide content (a long word, a
+       table) must scroll inside its own container instead. */
+    overflow-x: clip;
+  }
+
+  /* Long unbroken strings — a phone number, an email — wrap rather than
+     forcing the viewport wider. */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  body {
+    @apply bg-cream font-body text-base text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-navy;
+    font-weight: 600;
+  }
+
+  /* Focus is never removed, only restyled. Two-tone ring so it stays
+     visible on cream, on white cards and on navy alike. */
+  :focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--gold-400);
+  }
+
+  ::selection {
+    background: var(--gold-100);
+    color: var(--navy-900);
+  }
+}
+
+@layer components {
+  /* The content column. `min()` keeps a proportional gutter on small
+     screens (where a percentage reads naturally) but caps it at 2.5rem on
+     large ones, so width goes to content instead of margin. */
+  .shell {
+    @apply mx-auto max-w-shell;
+    width: calc(100% - min(8%, 5rem));
+  }
+
+  /* Section eyebrow. Gold as *text* uses --gold-ink for AA contrast. */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-body text-xs font-bold uppercase text-gold-ink;
+    letter-spacing: 0.16em;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-px w-6 bg-gold;
+  }
+
+  .card {
+    @apply rounded-lg border border-line bg-white shadow-card;
+  }
+
+  /* Body copy capped at a comfortable measure. */
+  .prose-measure {
+    @apply max-w-measure text-lg text-ink-soft;
+  }
+
+  /* Ruled exercise-book lines. Deliberately very low contrast — this is a
+     ground, not a pattern, and it must never compete with the text on it.
+     It is the cheapest signal that says "school" without an illustration. */
+  .ruled {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 2.25rem,
+      rgba(27, 42, 91, 0.06) 2.25rem,
+      rgba(27, 42, 91, 0.06) calc(2.25rem + 1px)
+    );
+  }
+
+  /* Chalk dust, for use on the board-green surfaces only. */
+  .chalk-dust {
+    background-image: radial-gradient(rgba(244, 241, 232, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+@layer utilities {
+  /* Hides the scrollbar on the in-page nav's overflow row. The row still
+     scrolls by touch and by keyboard; only the chrome is hidden, and it is
+     the one place where a visible bar would sit on top of the content. */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

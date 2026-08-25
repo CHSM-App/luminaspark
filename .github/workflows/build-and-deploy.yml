@@ -1,0 +1,111 @@
+name: Build and publish
+
+# Builds the site and commits the result to the `build` branch.
+#
+# The branch holds ONLY the contents of dist/ (not a dist/ folder inside it),
+# because static hosts serve a branch from its root. It is force-pushed with a
+# fresh single commit each time — a build artefact has no useful history, and
+# keeping one would grow the repository without bound.
+
+on:
+  push:
+    branches: [main]
+  # Lets you re-publish without a code change, e.g. after editing content.
+  workflow_dispatch:
+
+# Cancel an in-flight run when a newer commit lands: publishing an older build
+# over a newer one is worse than not publishing at all.
+concurrency:
+  group: build-and-publish
+  cancel-in-progress: true
+
+permissions:
+  contents: write # required to push the build branch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` (not `npm install`) so the build uses exactly the versions in
+      # package-lock.json. It fails loudly if the lockfile is out of sync,
+      # which is what you want in CI.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The app uses BrowserRouter, so /programmes must serve index.html
+      # rather than 404. Netlify and Vercel read public/_redirects, but
+      # GitHub Pages does not — it serves 404.html for unknown paths, so a
+      # copy of index.html there makes deep links work.
+      - name: Add SPA fallback for GitHub Pages
+        run: cp dist/index.html dist/404.html
+
+      # Stops GitHub Pages running the output through Jekyll, which would
+      # otherwise strip files and folders whose names begin with an underscore.
+      - name: Disable Jekyll processing
+        run: touch dist/.nojekyll
+
+      - name: Verify the build produced something
+        run: |
+          test -f dist/index.html || { echo "::error::dist/index.html missing"; exit 1; }
+          echo "Build contents:"
+          ls -la dist
+
+      - name: Publish to the build branch
+        env:
+          BRANCH: build
+        run: |
+          set -euo pipefail
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Build in a scratch worktree so the source checkout is untouched.
+          rm -rf .publish
+          git worktree prune
+          git worktree add --detach .publish
+          cd .publish
+
+          # A temporary local branch, deleted first so re-running is safe.
+          # `git checkout --orphan` fails outright if the name already exists,
+          # and both "$BRANCH" and a SHA-derived name can already exist — the
+          # latter whenever the same commit is published twice, which is
+          # exactly what `workflow_dispatch` does. The push at the end names
+          # the destination branch explicitly, so this name is throwaway.
+          TEMP_BRANCH="publish-tmp"
+          git branch -D "$TEMP_BRANCH" 2>/dev/null || true
+          git checkout --orphan "$TEMP_BRANCH"
+          git rm -rf --quiet . 2>/dev/null || true
+
+          # Copy the build output to the branch ROOT, dotfiles included.
+          cp -r ../dist/. .
+
+          # The repo's .gitignore lists `dist`, and that rule still applies
+          # inside this worktree — it matches by name at any depth, so a build
+          # file or folder called `dist` (or `node_modules`) would be silently
+          # dropped from the published branch. Verified: a file added to
+          # dist/ never reached the branch until `--force` was added here.
+          git add --all --force
+          if git diff --cached --quiet; then
+            echo "Build output is unchanged; nothing to publish."
+            exit 0
+          fi
+
+          git commit --quiet -m "Build from ${GITHUB_SHA::7}"
+
+          # HEAD:refs/heads/<branch> pushes this commit to the destination
+          # branch whatever the local branch is called, creating it if needed.
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "Published $(git rev-parse --short HEAD) to $BRANCH."
