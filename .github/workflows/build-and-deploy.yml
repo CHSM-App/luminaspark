@@ -71,11 +71,15 @@ jobs:
           echo "Build contents:"
           ls -la dist
 
-      # Build on every branch, but publish only from main. Without this
-      # condition a push to any feature branch would force-push its output
-      # over the live site.
+      # Build on every branch, but publish only from the default branch.
+      # Without this a push to any feature branch would force-push its output
+      # over the live site. Both `master` (this repo's default) and `main` are
+      # accepted, so renaming the default branch will not silently stop
+      # deployments.
       - name: Publish to the build branch
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: >-
+          (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+          && github.event_name != 'pull_request'
         env:
           BRANCH: build
         run: |
