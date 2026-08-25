@@ -22,7 +22,7 @@ const Contact = () => {
   useSeo({
     title: 'Contact and book a demo',
     description:
-      'Book a free first session at Lumina Sparks. Call or WhatsApp +91 81691 32030, or send the enquiry form. Tuition, phonics and grammar for Grades 1 to 7 in Bengaluru.',
+      'Book a free first session at Lumina Sparks. Call or WhatsApp +91 94222 29951, or send the enquiry form. Tuition, phonics and grammar for Grades 1 to 7 in Bengaluru.',
     path: '/contact',
   })
 

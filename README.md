@@ -11,7 +11,7 @@ All copy is the centre's own, taken from `../first/src/data/content.json`, and
 lives in `src/data/content.js`. Two deliberate departures from that file:
 
 - **Name and phone follow the flyer** — "Lumina Spark**s**" (plural) and
-  8169132030, not the singular name and 97411 16852 in `first/`. The flyer is
+  9422229951, not the singular name and 97411 16852 in `first/`. The flyer is
   the more recent source.
 - **"Free first session", not "demo class"** — the centre's own word for it is
   a short free *diagnostic* session, so the site uses that throughout.
@@ -250,7 +250,7 @@ src/
 ## The enquiry form
 
 **Submitting opens WhatsApp.** The form validates, then opens
-`wa.me/918169132030` with every field prefilled; the parent presses send there.
+`wa.me/919422229951` with every field prefilled; the parent presses send there.
 That is the actual delivery path — there is no backend, and nothing reaches the
 centre until they send it, which the confirmation screen says plainly.
 

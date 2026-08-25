@@ -6,7 +6,7 @@
  * English grammar and three more programmes — not a phonics-only centre.
  *
  * Centre name and phone number follow the flyer (plural "Sparks",
- * 8169132030), which is the more recent source.
+ * 9422229951), which is the more recent source.
  *
  * Anything not confirmed is marked TODO and rendered as a visible placeholder
  * rather than invented. Fees, level durations, age ranges, exact batch
@@ -20,10 +20,10 @@ export const centre = {
   name: 'Lumina Sparks Learning Centre',
   shortName: 'Lumina Sparks',
   tagline: 'Sparks today, shine tomorrow',
-  phone: '8169132030',
-  phoneDisplay: '+91 81691 32030',
-  phoneHref: 'tel:+918169132030',
-  whatsappNumber: '918169132030',
+  phone: '9422229951',
+  phoneDisplay: '+91 94222 29951',
+  phoneHref: 'tel:+919422229951',
+  whatsappNumber: '919422229951',
   city: 'Bengaluru, Karnataka',
   addressLines: [TODO], // street address not confirmed
   email: '', // guarded everywhere — rows disappear while empty
